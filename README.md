@@ -16,8 +16,8 @@ https://github.com/user-attachments/assets/15d4caff-41cf-45da-ae90-4e9e882caf9e
 | Docker | `docker/compose.yaml` runs the frontend, APIs, and MySQL locally. |
 | Terraform | Reusable modules provision the VPC, public/private subnets, gateways, network ACLs, EKS with two workers, ECR repositories, IAM permissions, and an encrypted S3 state backend. Jenkins EC2 has been removed from the design. |
 | Kubernetes | Manifests define the `ivolve` namespace, Deployments and Services, MySQL StatefulSet and headless Service, gp3 StorageClass, ConfigMap, Secret contract, and frontend Ingress. |
-| CI | GitHub Actions builds each service image, scans images with Trivy, pushes immutable commit-tagged images to ECR, then commits the updated image references to Kubernetes manifests. |
-| CD | Argo CD watches the Git repository and automatically syncs `kubernetes/overlays/dev` to EKS. The workflow does not call `kubectl` or deploy directly. |
+| CI | Three independent GitHub Actions workflows build and scan one service each, push immutable images to ECR, then update that service's Kubernetes manifest. |
+| CD | Argo CD watches the Git repository and automatically syncs `kubernetes/overlays/dev` to EKS. GitHub Actions does not call `kubectl` or deploy directly. |
 | Documentation | Each major folder has one README explaining that component's files, setup, commands, and verification. Start with the linked folder guides below. |
 
 ## Delivery architecture
@@ -65,7 +65,7 @@ Continue with the [Kubernetes guide](kubernetes/README.md) for manifest structur
 
 ### 5. Continuous integration with GitHub Actions
 
-GitHub Actions provides CI for the microservices. The workflow builds Docker images, scans them with Trivy, and on the publishing branch pushes commit-tagged images to the project’s ECR repositories. It then updates the image references in the Kubernetes manifests in Git. The workflow does not deploy directly to the EKS API; Argo CD handles that step.
+GitHub Actions provides three separate CI workflows, one each for the frontend, authentication API, and roadmap API. A change in a service folder triggers only that service's workflow. It builds and scans the service image with Trivy, then on `main` pushes an immutable tag to ECR and updates only that service's Kubernetes manifest in Git. The workflows do not deploy directly to the EKS API; Argo CD handles that step.
 
 Continue with the [GitHub Actions guide](.github/README.md) for workflow triggers, repository secrets, ECR permissions, scan behavior, and manifest updates.
 

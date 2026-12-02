@@ -22,6 +22,12 @@ SESSION_SECRET=replace-with-a-long-random-value
 
 Then, with `kubectl` pointed at the intended EKS cluster and an authorized administrator identity:
 
+Command jobs, in order:
+
+1. Apply the namespace manifest so `ivolve` exists before namespaced resources are created.
+2. Create or update `app-secrets` from the private local env file. The dry-run output is piped into `apply` so repeated runs update the Secret idempotently.
+3. Apply the cluster-scoped gp3 StorageClass required by MySQL persistence.
+
 ```powershell
 kubectl apply -f kubernetes/base/namespace.yaml
 kubectl create secret generic app-secrets -n ivolve `
@@ -37,6 +43,12 @@ The local file is ignored by Git. Do not apply `base/app-secrets.example.yaml`; 
 Install Argo CD and apply the Application manifest as described in [`../argocd/README.md`](../argocd/README.md). Once synced, Argo CD creates/maintains namespaced resources from `overlays/dev`. The AWS Load Balancer Controller and the cluster-scoped gp3 StorageClass are installed separately by a cluster administrator.
 
 When GitHub Actions commits a new immutable ECR image tag into one of the service manifests, Argo CD detects the branch change and applies it to EKS. To check sync and workload health:
+
+- `kubectl config current-context` confirms the active Kubernetes cluster context.
+- `kubectl get applications -n argocd` displays Argo CD synchronization and health.
+- `kubectl get nodes` checks worker-node readiness.
+- `kubectl get pods,pvc -n ivolve` checks application/database pods and the MySQL claim.
+- `kubectl get ingress -n ivolve` checks whether the frontend ALB address is assigned.
 
 ```powershell
 kubectl config current-context
@@ -65,6 +77,11 @@ strategy:
 This avoids requesting an extra Pod during a rollout and does not add AWS worker capacity. Since each service has one replica, Kubernetes may stop its old Pod before the replacement is ready; expect a brief service interruption during an update. This tradeoff is for the cost-conscious dev cluster, not a highly available production rollout.
 
 To diagnose a future rollout that stays `Pending`, check the node Pod capacity, Deployment state, and the Pending Pod's scheduler events:
+
+- The first command shows each node's maximum and allocatable Pod slots.
+- The second command shows desired, updated, and available application replicas.
+- The third command lists Pods and their scheduling state in `ivolve`.
+- Replace `<pending-pod-name>` in the fourth command with the Pending Pod's name; `describe` includes scheduler events with the placement reason.
 
 ```powershell
 kubectl get nodes -o custom-columns=NAME:.metadata.name,MAX-PODS:.status.capacity.pods,ALLOCATABLE-PODS:.status.allocatable.pods

@@ -40,6 +40,15 @@ terraform apply
 terraform output -raw state_bucket_name
 ```
 
+Command jobs, in order:
+
+1. `Set-Location` enters the one-time S3 backend bootstrap configuration.
+2. `terraform init` installs providers and initializes this Terraform working directory.
+3. `terraform validate` checks the backend configuration for syntax and consistency.
+4. `terraform plan` previews the bucket resources Terraform intends to create.
+5. `terraform apply` creates the encrypted, versioned bucket after interactive approval.
+6. `terraform output` prints the bucket name to use in the dev backend settings.
+
 Create the ignored backend configuration from the example, confirm the bucket name matches the bootstrap output, and migrate existing state:
 
 ```powershell
@@ -49,6 +58,14 @@ terraform init -migrate-state -backend-config=backend.hcl
 terraform state list
 terraform plan
 ```
+
+Command jobs, in order:
+
+1. `Copy-Item` creates an ignored local backend config from the committed example; fill in the bucket name and state key.
+2. `Set-Location` enters the dev environment Terraform root.
+3. `terraform init -migrate-state` configures S3 and migrates existing local state using `backend.hcl`.
+4. `terraform state list` confirms which resources are tracked after migration.
+5. `terraform plan` compares the configuration with remote state and previews any changes.
 
 Keep a recovery copy until the state is visible in S3 and a full plan has no unexpected changes.
 
@@ -67,11 +84,23 @@ terraform validate
 terraform plan
 ```
 
+Command jobs, in order:
+
+1. `$publicIp = ...` discovers the workstation's current public IPv4 address.
+2. `$env:TF_VAR_cluster_endpoint_public_access_cidrs = ...` passes that address as a `/32` Terraform input to restrict the EKS public API.
+3. `terraform init` initializes providers/modules and loads the configured S3 backend.
+4. `terraform state list` displays the resources tracked by remote state.
+5. `terraform fmt -recursive` formats Terraform files in this folder and its subfolders.
+6. `terraform validate` checks configuration syntax and internal consistency.
+7. `terraform plan` previews changes. Inspect the full plan before applying.
+
 Review the full plan before applying. Terraform no longer asks for Jenkins key names, Jenkins admin CIDRs, or an EC2 size. The plan should remove the Jenkins EC2 module and its related permissions/security group; it should not destroy EKS, ECR, the VPC, or the S3 backend. Apply only after confirming that the plan matches that expectation:
 
 ```powershell
 terraform apply
 ```
+
+`terraform apply` executes the approved infrastructure changes after Terraform displays its plan. Review all resource actions before entering `yes`.
 
 This change does not delete the pre-existing IAM user or its access keys. It updates the Terraform-managed inline IAM policy to authorize ECR image publishing for the CI workflow.
 
@@ -87,6 +116,17 @@ kubectl get pvc -n ivolve
 kubectl get ingress -n ivolve
 terraform plan
 ```
+
+Command jobs, in order:
+
+1. `$awsExe = ...` stores the local AWS CLI executable path for this PowerShell session.
+2. `eks update-kubeconfig` adds or updates the local kubectl context for the specified EKS cluster and region.
+3. `kubectl config current-context` confirms which cluster kubectl will contact.
+4. `kubectl get nodes` checks that EKS worker nodes are ready.
+5. `kubectl get pods -n ivolve` checks application Pod health.
+6. `kubectl get pvc -n ivolve` checks that the MySQL persistent volume claim is bound.
+7. `kubectl get ingress -n ivolve` displays the frontend Ingress and assigned ALB hostname.
+8. `terraform plan` confirms the infrastructure is in the expected state and surfaces drift.
 
 Expected: EKS nodes are `Ready`, the application and MySQL pods are healthy, the MySQL PVC is `Bound`, and the frontend Ingress has an ALB address. Install the AWS Load Balancer Controller once with cluster-admin privileges; its commands are in [`../kubernetes/README.md`](../kubernetes/README.md).
 

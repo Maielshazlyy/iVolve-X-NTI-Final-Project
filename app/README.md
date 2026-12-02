@@ -119,6 +119,9 @@ The full local startup, environment-file setup, Docker Compose build, logs, and 
 
 For focused local checks, confirm the Compose health checks and Auth API health endpoint:
 
+- `ps` lists Compose services and their current status.
+- `exec` runs a Python HTTP request inside the Auth container and prints the `/health` status code and response body.
+
 ```powershell
 docker compose --env-file docker/.env -f docker/compose.yaml ps
 docker compose --env-file docker/.env -f docker/compose.yaml exec auth-service python -c "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:5000/health'); print(r.status, r.read().decode())"

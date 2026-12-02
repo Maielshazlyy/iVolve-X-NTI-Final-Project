@@ -8,7 +8,7 @@ This guide presents the branded architecture image, project walkthrough videos, 
 
 - Editable vector diagram: [`images/ivolve-platform-architecture.svg`](images/ivolve-platform-architecture.svg).
 - PNG used by the repository README and presentations: [`images/ivolve-platform-architecture.png`](images/ivolve-platform-architecture.png).
-- Pillow source: [`images/render_architecture.py`](images/render_architecture.py). From the repository root, regenerate the PNG with `python docs/images/render_architecture.py`.
+- Pillow source: [`images/render_architecture.py`](images/render_architecture.py). From the repository root, run `python docs/images/render_architecture.py` to regenerate the PNG from the editable source. This command requires Python and Pillow.
 
 The diagram shows GitHub Actions building and scanning images, publishing to ECR, committing new immutable image references, and Argo CD syncing Git manifests to EKS. Terraform provisions the AWS network, EKS, ECR, IAM, and S3 state. EKS runs the frontend, APIs, and persistent MySQL database; the AWS Load Balancer Controller exposes the frontend through an ALB.
 
