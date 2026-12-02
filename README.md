@@ -6,9 +6,9 @@ The application includes a frontend, an authentication API, a roadmap API, and M
 
 ## Project walkthrough
 
-[![Watch the iVolve × NTI project walkthrough](docs/demo/ivolve-devops-explainer-no-captions-cover.png)](docs/demo/ivolve-devops-explainer-no-captions.mp4)
+![](https://github.com/user-attachments/assets/5182c12b-f706-474a-9d94-b749dafc49fb)
 
-Select the cover to open the updated MP4, which walks through the project and shows the three independent GitHub Actions CI workflows.
+The walkthrough covers the project and shows its three independent GitHub Actions CI workflows: Frontend, Auth Service, and Roadmap Service.
 
 ## Project requirements and implementation
 
