@@ -6,7 +6,9 @@ The application includes a frontend, an authentication API, a roadmap API, and M
 
 ## Project walkthrough
 
-![](https://github.com/user-attachments/assets/5182c12b-f706-474a-9d94-b749dafc49fb)
+<video src="https://github.com/user-attachments/assets/5182c12b-f706-474a-9d94-b749dafc49fb" controls width="100%"></video>
+
+[Open the video player on GitHub](https://github.com/Maielshazlyy/iVolve-X-NTI-Final-Project/issues/1#issuecomment-7348619117)
 
 The walkthrough covers the project and shows its three independent GitHub Actions CI workflows: Frontend, Auth Service, and Roadmap Service.
 
