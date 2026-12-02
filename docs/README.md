@@ -14,7 +14,7 @@ The diagram shows GitHub Actions building and scanning images, publishing to ECR
 
 ## Demo videos
 
-The silent video set is designed for GitHub/portfolio and LinkedIn. It uses the iVolve and NTI branding plus technology and AWS logos, with animated process graphics. Captions are available as separate sidecar files; clean versions have no transcript panels or captions.
+The silent video set is designed for GitHub/portfolio and LinkedIn. It uses the iVolve and NTI branding plus technology and AWS logos, with animated process graphics. The CI scene now shows three separate service workflows: Frontend, Auth Service, and Roadmap Service. Captions are available as separate sidecar files; clean versions have no transcript panels or captions.
 
 | Use | Video | Cover | Captions |
 |---|---|---|---|
@@ -23,23 +23,16 @@ The silent video set is designed for GitHub/portfolio and LinkedIn. It uses the 
 | GitHub / portfolio, clean | [`demo/ivolve-devops-explainer-no-captions.mp4`](demo/ivolve-devops-explainer-no-captions.mp4) | [`demo/ivolve-devops-explainer-no-captions-cover.png`](demo/ivolve-devops-explainer-no-captions-cover.png) | None |
 | LinkedIn, clean | [`demo/ivolve-devops-linkedin-no-captions.mp4`](demo/ivolve-devops-linkedin-no-captions.mp4) | [`demo/ivolve-devops-linkedin-no-captions-cover.png`](demo/ivolve-devops-linkedin-no-captions-cover.png) | None |
 
-The videos explain the application and Docker Compose, Terraform, GitHub Actions CI, Trivy, ECR, Argo CD, EKS workloads, persistent MySQL storage, and the public ALB.
+The videos explain the application and Docker Compose, Terraform, GitHub Actions CI, Trivy, ECR, Argo CD, EKS workloads, persistent MySQL storage, and the public ALB. The CI portion explicitly presents three independent workflows: Frontend CI, Auth Service CI, and Roadmap Service CI. The cover in the repository README links to the updated MP4 file.
 
 ## Evidence screenshots
 
-These captures document the local stack, the CI/CD handoff, and the running EKS application. Older Jenkins and direct GitHub Actions-to-EKS deployment screenshots are intentionally omitted because that architecture has been replaced by GitHub Actions CI plus Argo CD CD.
+These captures document the local stack, the Argo CD handoff, and the EKS application. The former single-workflow CI screenshot has been removed because it did not represent the three independent service workflows. See the [GitHub Actions guide](../.github/README.md) for all three workflow definitions and their separate GitHub run pages. Older Jenkins and direct GitHub Actions-to-EKS deployment screenshots are omitted because the current design uses GitHub Actions CI plus Argo CD CD.
 
 <details>
 <summary>Docker Compose started the local services</summary>
 
 ![Docker Compose build and local services](images/evidence/docker-compose-started.png)
-
-</details>
-
-<details>
-<summary>GitHub Actions built, scanned, and published service images</summary>
-
-![Successful GitHub Actions CI run showing image build, Trivy scans, ECR publishing, and manifest update](images/evidence/github-actions-ci-success.png)
 
 </details>
 

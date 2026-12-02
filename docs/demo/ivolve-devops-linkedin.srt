@@ -16,7 +16,7 @@ Terraform provisions a VPC across two Availability Zones, public and private sub
 
 5
 00:00:19,800 --> 00:00:24,750
-GitHub Actions builds each service image on hosted runners and scans the images with Trivy before publishing.
+Each service has its own path-filtered GitHub Actions workflow. Each builds and scans its image with Trivy; successful main runs push to ECR and update only the matching Kubernetes manifest for Argo CD.
 
 6
 00:00:24,750 --> 00:00:29,700

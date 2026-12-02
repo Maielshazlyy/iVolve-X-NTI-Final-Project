@@ -10,6 +10,8 @@ This guide covers the three independent workflows in `.github/workflows/`. Each 
 | [`workflows/auth-service-ci.yml`](workflows/auth-service-ci.yml) | Changes under `app/auth-service/` or this workflow file | Builds and scans `auth-service`, pushes it to ECR on `main`, and updates `kubernetes/base/auth-service.yaml`. |
 | [`workflows/roadmap-service-ci.yml`](workflows/roadmap-service-ci.yml) | Changes under `app/roadmap-service/` or this workflow file | Builds and scans `roadmap-service`, pushes it to ECR on `main`, and updates `kubernetes/base/roadmap-service.yaml`. |
 
+Open the corresponding [Frontend CI run page](https://github.com/Maielshazlyy/iVolve-X-NTI-Final-Project/actions/workflows/frontend-ci.yml), [Auth Service CI run page](https://github.com/Maielshazlyy/iVolve-X-NTI-Final-Project/actions/workflows/auth-service-ci.yml), or [Roadmap Service CI run page](https://github.com/Maielshazlyy/iVolve-X-NTI-Final-Project/actions/workflows/roadmap-service-ci.yml) to inspect runs for each service separately.
+
 Each workflow runs on matching pull requests and pushes to `main`; each can also be started manually with `workflow_dispatch`. Pull requests build and scan only: they do not use AWS credentials or push images. A successful `main` run authenticates to ECR, publishes an image tagged with the commit SHA and run attempt, and commits the matching single-service manifest update. Trivy fails the run for HIGH or CRITICAL findings that are not ignored as unfixed.
 
 Argo CD detects the updated Git manifests and syncs `kubernetes/overlays/dev` to the `ivolve` namespace. Check sync/health from Argo CD; use `kubectl get pods -n ivolve` to verify runtime state.

@@ -6,7 +6,9 @@ The application includes a frontend, an authentication API, a roadmap API, and M
 
 ## Project walkthrough
 
-https://github.com/user-attachments/assets/15d4caff-41cf-45da-ae90-4e9e882caf9e
+[![Watch the iVolve × NTI project walkthrough](docs/demo/ivolve-devops-explainer-no-captions-cover.png)](docs/demo/ivolve-devops-explainer-no-captions.mp4)
+
+Select the cover to open the updated MP4, which walks through the project and shows the three independent GitHub Actions CI workflows.
 
 ## Project requirements and implementation
 
@@ -67,7 +69,15 @@ Continue with the [Kubernetes guide](kubernetes/README.md) for manifest structur
 
 GitHub Actions provides three separate CI workflows, one each for the frontend, authentication API, and roadmap API. A change in a service folder triggers only that service's workflow. It builds and scans the service image with Trivy, then on `main` pushes an immutable tag to ECR and updates only that service's Kubernetes manifest in Git. The workflows do not deploy directly to the EKS API; Argo CD handles that step.
 
-Continue with the [GitHub Actions guide](.github/README.md) for workflow triggers, repository secrets, ECR permissions, scan behavior, and manifest updates.
+There are three independent, path-filtered workflows—not one combined workflow:
+
+| Service | Workflow definition | Workflow page |
+|---|---|---|
+| Frontend | [`frontend-ci.yml`](.github/workflows/frontend-ci.yml) | [Frontend CI on GitHub](https://github.com/Maielshazlyy/iVolve-X-NTI-Final-Project/actions/workflows/frontend-ci.yml) |
+| Authentication API | [`auth-service-ci.yml`](.github/workflows/auth-service-ci.yml) | [Auth Service CI on GitHub](https://github.com/Maielshazlyy/iVolve-X-NTI-Final-Project/actions/workflows/auth-service-ci.yml) |
+| Roadmap API | [`roadmap-service-ci.yml`](.github/workflows/roadmap-service-ci.yml) | [Roadmap Service CI on GitHub](https://github.com/Maielshazlyy/iVolve-X-NTI-Final-Project/actions/workflows/roadmap-service-ci.yml) |
+
+Each workflow builds and Trivy-scans only its service image. On `main`, it publishes an immutable tag to ECR and updates only that service's manifest; Argo CD then performs deployment. Continue with the [GitHub Actions guide](.github/README.md) for triggers, secrets, permissions, and verification details.
 
 ### 6. Continuous delivery with Argo CD
 
@@ -75,23 +85,19 @@ Argo CD watches the repository’s `main` branch and the `kubernetes/overlays/de
 
 Continue with the [Argo CD guide](argocd/README.md) for installation, Application registration, access, synchronization, and troubleshooting. The Kubernetes resource details remain in the [Kubernetes guide](kubernetes/README.md).
 
-### 7. Architecture, screenshots, and demo
+### 7. Architecture, evidence, and demo
 
-The documentation includes the branded architecture diagram, evidence screenshots for local Compose, successful CI, Argo CD health, EKS workloads, and the live application, plus project walkthrough videos. The evidence shows the current GitHub Actions CI → Git manifests → Argo CD CD flow.
+The documentation includes the branded architecture diagram, evidence screenshots for local Compose, Argo CD health, EKS workloads, and the application, plus project walkthrough videos. The architecture and video show three service-specific GitHub Actions workflows; their separate run pages are linked in the CI section above. The evidence shows the GitHub Actions CI → Git manifests → Argo CD CD flow.
 
 Continue with the [documentation guide](docs/README.md) to view the architecture, project videos, and evidence screenshots.
 
 ## Verification evidence
 
-Screenshots and the project walkthrough video are collected in [`docs/README.md`](docs/README.md). The repository includes evidence of the local Compose stack, the application through the ALB, healthy EKS nodes and workloads, successful CI runs, and successful Argo CD synchronization when available.
+Screenshots and project walkthrough videos are collected in [`docs/README.md`](docs/README.md). The evidence includes the local Compose stack, the application through the ALB, EKS workloads, and Argo CD synchronization. CI is documented through the three workflow definitions and their separate GitHub Actions run pages linked above; the old screenshot of one workflow was removed.
 
 ### Local Docker Compose
 
 ![Local Docker Compose services started](docs/images/evidence/docker-compose-started.png)
-
-### GitHub Actions CI
-
-![GitHub Actions successfully built and scanned images, published to ECR, and updated manifests](docs/images/evidence/github-actions-ci-success.png)
 
 ### Argo CD continuous delivery
 

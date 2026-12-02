@@ -67,10 +67,15 @@ SCENES = [
     },
     {
         "section": "04 · CONTINUOUS INTEGRATION",
-        "title": "GitHub Actions builds services",
-        "subtitle": "Frontend · Auth · Roadmap",
-        "caption": "GitHub Actions builds each service image on hosted runners and scans the images with Trivy before publishing.",
+        "title": "Three independent CI workflows",
+        "subtitle": "Frontend · Auth Service · Roadmap Service",
+        "caption": "Each service has its own path-filtered GitHub Actions workflow. Each builds and scans its image with Trivy; successful main runs push to ECR and update only the matching Kubernetes manifest for Argo CD.",
         "nodes": [("github", "CI", "GitHub Actions"), ("docker", "BUILD", "Docker images"), ("trivy", "SECURITY", "Trivy scan"), ("aws:ecr", "REGISTRY", "Amazon ECR")],
+        "workflow_rows": [
+            ("Frontend CI", "app/frontend/**", "frontend.yaml"),
+            ("Auth Service CI", "app/auth-service/**", "auth-service.yaml"),
+            ("Roadmap Service CI", "app/roadmap-service/**", "roadmap-service.yaml"),
+        ],
         "accent": PURPLE,
     },
     {
@@ -208,24 +213,37 @@ def draw_scene(scene, index, total, vertical=False, include_explanations=True):
             draw.text((margin, y), line, font=subtitle_font, fill=MUTED)
             y += 48
 
-        cards_top = 650
-        card_h, gap = 144, 24
-        for i, (brand, kind, label) in enumerate(scene["nodes"]):
-            top = cards_top + i * (card_h + gap)
-            rounded(draw, (margin, top, width - margin, top + card_h), PANEL, PANEL_2, 24, 2)
-            draw.rounded_rectangle((margin, top, margin + 11, top + card_h), radius=6, fill=accent)
-            place_logo(image, brand, (margin + 28, top + 22, 100, 100), card=True)
-            text_x = margin + 150
-            draw.text((text_x, top + 29), kind, font=font(19, True), fill=accent)
-            label_font = font(33 if len(label) < 15 else 27, True)
-            label_lines = wrap(draw, label, label_font, width - margin - text_x - 35)
-            yy = top + 59
-            for line in label_lines[:2]:
-                draw.text((text_x, yy), line, font=label_font, fill=TEXT)
-                yy += 39
-            if i < len(scene["nodes"]) - 1:
-                cx = width // 2
-                draw.line((cx, top + card_h, cx, top + card_h + gap - 3), fill=(87, 117, 157), width=3)
+        if scene.get("workflow_rows"):
+            cards_top, card_h, gap = 610, 174, 22
+            for i, (workflow, source_path, manifest) in enumerate(scene["workflow_rows"]):
+                top = cards_top + i * (card_h + gap)
+                rounded(draw, (margin, top, width - margin, top + card_h), PANEL, PANEL_2, 24, 2)
+                draw.rounded_rectangle((margin, top, margin + 11, top + card_h), radius=6, fill=accent)
+                place_logo(image, "github", (margin + 28, top + 35, 96, 96), card=True)
+                text_x = margin + 150
+                draw.text((text_x, top + 22), f"WORKFLOW {i + 1} / 3", font=font(19, True), fill=accent)
+                draw.text((text_x, top + 50), workflow, font=font(32, True), fill=TEXT)
+                detail = f"{source_path}  ·  Build → Trivy → ECR → {manifest}"
+                draw.text((text_x, top + 105), detail, font=font(19), fill=MUTED)
+        else:
+            cards_top = 650
+            card_h, gap = 144, 24
+            for i, (brand, kind, label) in enumerate(scene["nodes"]):
+                top = cards_top + i * (card_h + gap)
+                rounded(draw, (margin, top, width - margin, top + card_h), PANEL, PANEL_2, 24, 2)
+                draw.rounded_rectangle((margin, top, margin + 11, top + card_h), radius=6, fill=accent)
+                place_logo(image, brand, (margin + 28, top + 22, 100, 100), card=True)
+                text_x = margin + 150
+                draw.text((text_x, top + 29), kind, font=font(19, True), fill=accent)
+                label_font = font(33 if len(label) < 15 else 27, True)
+                label_lines = wrap(draw, label, label_font, width - margin - text_x - 35)
+                yy = top + 59
+                for line in label_lines[:2]:
+                    draw.text((text_x, yy), line, font=label_font, fill=TEXT)
+                    yy += 39
+                if i < len(scene["nodes"]) - 1:
+                    cx = width // 2
+                    draw.line((cx, top + card_h, cx, top + card_h + gap - 3), fill=(87, 117, 157), width=3)
 
         if include_explanations:
             caption_y, caption_h = 1370, 358
@@ -255,27 +273,38 @@ def draw_scene(scene, index, total, vertical=False, include_explanations=True):
         subtitle_y = y + 8
         draw.text((margin, subtitle_y), scene["subtitle"], font=font(29), fill=MUTED)
 
-        # Four connected cards form an original, screenshot-free process graphic.
-        card_y, card_h = 490, 210
-        gap = 26
-        card_w = (width - 2 * margin - 3 * gap) // 4
-        for i, (brand, kind, label) in enumerate(scene["nodes"]):
-            left = margin + i * (card_w + gap)
-            rounded(draw, (left, card_y, left + card_w, card_y + card_h), PANEL, PANEL_2, 24, 2)
-            draw.rounded_rectangle((left, card_y, left + card_w, card_y + 9), radius=5, fill=accent)
-            place_logo(image, brand, (left + 22, card_y + 53, 102, 102), card=True)
-            draw.text((left + 142, card_y + 44), kind, font=font(16, True), fill=accent)
-            label_font = font(29 if len(label) < 15 else 23, True)
-            lines = wrap(draw, label, label_font, card_w - 162)
-            yy = card_y + 82
-            for line in lines[:2]:
-                draw.text((left + 142, yy), line, font=label_font, fill=TEXT)
-                yy += 40
-            if i < 3:
-                cy = card_y + card_h // 2
-                x1, x2 = left + card_w + 5, left + card_w + gap - 5
-                draw.line((x1, cy, x2, cy), fill=accent, width=4)
-                draw.polygon([(x2, cy), (x2 - 12, cy - 8), (x2 - 12, cy + 8)], fill=accent)
+        if scene.get("workflow_rows"):
+            card_y, card_h, gap = 470, 82, 18
+            for i, (workflow, source_path, manifest) in enumerate(scene["workflow_rows"]):
+                top = card_y + i * (card_h + gap)
+                rounded(draw, (margin, top, width - margin, top + card_h), PANEL, PANEL_2, 20, 2)
+                draw.rounded_rectangle((margin, top, margin + 9, top + card_h), radius=5, fill=accent)
+                place_logo(image, "github", (margin + 18, top + 14, 54, 54), card=True)
+                draw.text((margin + 90, top + 12), workflow, font=font(25, True), fill=TEXT)
+                detail = f"{source_path}  ·  Build + Trivy scan → ECR → {manifest}"
+                draw.text((margin + 445, top + 24), detail, font=font(20), fill=MUTED)
+        else:
+            # Four connected cards form an original, screenshot-free process graphic.
+            card_y, card_h = 490, 210
+            gap = 26
+            card_w = (width - 2 * margin - 3 * gap) // 4
+            for i, (brand, kind, label) in enumerate(scene["nodes"]):
+                left = margin + i * (card_w + gap)
+                rounded(draw, (left, card_y, left + card_w, card_y + card_h), PANEL, PANEL_2, 24, 2)
+                draw.rounded_rectangle((left, card_y, left + card_w, card_y + 9), radius=5, fill=accent)
+                place_logo(image, brand, (left + 22, card_y + 53, 102, 102), card=True)
+                draw.text((left + 142, card_y + 44), kind, font=font(16, True), fill=accent)
+                label_font = font(29 if len(label) < 15 else 23, True)
+                lines = wrap(draw, label, label_font, card_w - 162)
+                yy = card_y + 82
+                for line in lines[:2]:
+                    draw.text((left + 142, yy), line, font=label_font, fill=TEXT)
+                    yy += 40
+                if i < 3:
+                    cy = card_y + card_h // 2
+                    x1, x2 = left + card_w + 5, left + card_w + gap - 5
+                    draw.line((x1, cy, x2, cy), fill=accent, width=4)
+                    draw.polygon([(x2, cy), (x2 - 12, cy - 8), (x2 - 12, cy + 8)], fill=accent)
 
         # A process rail makes stage position clear without using screenshots.
         rail_y = 775
